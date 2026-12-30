@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glowware apps</title>
+<meta name="claude:search" content="Home page for Glowware, a family of free Windows apps. People try Glowpane (RGB lighting control) and Glowbar (a glass taskbar for Windows 11) in small working copies of both windows, then download them. A drawn desk on top copies the visitor's mouse and keyboard. Dark desk, then an orange band and a green band. Also: landing page, product site, app download page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Free Windows apps that glow. Glowpane controls all your RGB lights. Glowbar turns the Windows 11 taskbar to glass.">
+<link rel="icon" href="img/glowware-logo.png">
+<meta property="og:title" content="Glowware: free apps that make Windows glow">
+<meta property="og:description" content="Glowpane controls all your RGB lights. Glowbar turns the Windows 11 taskbar to glass.">
+<meta property="og:image" content="https://moodeng0.github.io/img/share.jpg">
+<meta property="og:url" content="https://moodeng0.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="site" data-scene="Sunset">
+
+<header class="hero"><i class="beam" aria-hidden="true"></i><div class="wide">
+ <nav aria-label="Main">
+  <a class="name" href="#top" id="top"><img src="img/glowware-logo.png" alt="">Glow<i>ware</i></a>
+  <a href="#glowpane">Glowpane</a><a href="#glowbar">Glowbar</a><a href="#install">Install</a><a href="#questions">Questions</a>
+ </nav>
+ <div class="top">
+  <div>
+   <h1>Make Windows glow.</h1>
+   <p>Two free apps, one for your lights and one for your taskbar. No ads, no account, no tracking.</p>
+  </div>
+  <div class="row"><a class="btn" href="#glowpane">See Glowpane</a><a class="btn glass" href="#glowbar">See Glowbar</a></div>
+ </div>
+ <div class="scenes" id="scenes" role="group" aria-label="Pick a scene"></div>
+ <div class="desk">
+  <div class="screen" role="img" aria-label="Drawing of a monitor with a glass taskbar split in two">
+   <svg viewBox="0 0 1200 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+     <linearGradient id="w1" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="var(--d)"/><stop offset=".62" stop-color="var(--g)"/></linearGradient>
+     <linearGradient id="w2" x1="0" y1="0" x2=".18" y2="1"><stop stop-color="var(--c)"/><stop offset=".7" stop-color="var(--g)"/></linearGradient>
+     <linearGradient id="w3" x1="0" y1="0" x2=".12" y2="1"><stop stop-color="var(--b)"/><stop offset=".45" stop-color="var(--a)"/><stop offset="1" stop-color="var(--g)"/></linearGradient>
+     <filter id="soft" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+    </defs>
+    <rect width="1200" height="540" fill="var(--g)"/>
+    <path fill="url(#w1)" d="M0 0H250C360 40 420 250 600 240S860 20 1010 60s130 60 190 40V540H0Z"/>
+    <path fill="url(#w2)" d="M0 60C170 80 250 350 480 350S780 150 930 190s190 70 270 10V540H0Z"/>
+    <path fill="none" stroke="var(--b)" stroke-width="14" filter="url(#soft)" d="M0 60C170 80 250 350 480 350S780 150 930 190s190 70 270 10"/>
+    <path fill="url(#w3)" d="M0 270C150 280 270 480 520 470S850 330 1010 372s140 20 190-8V540H0Z"/>
+    <path fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7" filter="url(#soft)" d="M0 270C150 280 270 480 520 470S850 330 1010 372s140 20 190-8"/>
+   </svg>
+   <div class="glassy pop"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><u></u></div>
+   <div class="glassy apps">
+    <b style="background:linear-gradient(140deg,#ffc53a,#ff8a1f)"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></b>
+    <b style="background:linear-gradient(140deg,#5fe08a,#17a85a)"><svg viewBox="0 0 24 24"><path d="M5 4h14a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/></svg></b>
+    <b style="background:linear-gradient(140deg,#ff6b7d,#e8264f)"><svg viewBox="0 0 24 24"><path d="M9 5l11-2v13a3 3 0 1 1-2-3V7l-7 1.300V18a3 3 0 1 1-2-3Z"/></svg></b>
+    <b style="background:linear-gradient(140deg,#c08bff,#7a3bf0)"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9Z"/></svg></b>
+   </div>
+   <div class="glassy clock"><time id="clock">9:41</time></div>
+  </div>
+  <div class="foot"></div>
+  <div class="gear">
+   <canvas id="keys" role="img" aria-label="Drawing of a keyboard lit by the scene you picked"></canvas>
+   <div class="mouse"><canvas id="mouse" role="img" aria-label="Drawing of a mouse that copies yours"></canvas></div>
+  </div>
+ <p class="cap">Move your mouse, click, scroll or type, and the desk copies you. Nothing you press is saved. Glowpane lights the keyboard and mouse, and Glowbar makes the taskbar glass. On your PC, you set each app yourself.</p>
+ </div>
+</div></header>
+
+<main>
+<section class="band pane" id="glowpane"><div class="wide">
+ <div class="split">
+  <div>
+   <div class="head"><img src="img/glowpane-logo.png" alt=""><h2>Glowpane</h2></div>
+   <p class="lead">One window for all your RGB, even when it comes from different brands. It finds what's plugged in, shows a live picture of it, and changes everything in one click.</p>
+   <div class="row"><a class="btn ink" href="https://github.com/moodeng0/Glowpane/releases/latest/download/GlowpaneSetup.exe">Download Glowpane</a></div>
+   <dl class="facts">
+    <div><dd>effects</dd><dt>8</dt></div><div><dd>one-click scenes, plus your own</dd><dt>5</dt></div>
+    <div><dd>download</dd><dt>1.2 MB</dt></div><div><dd>memory in the tray</dd><dt>4 MB</dt></div>
+   </dl>
+  </div>
+  <div class="show">
+  <figure class="win" id="gp" aria-label="A small working copy of the Glowpane window">
+   <div class="tbar"><img src="img/glowpane-logo.png" alt=""><b>Glowpane</b><span>5 devices ready</span><svg class="wb" viewBox="0 0 92 16" aria-hidden="true"><path d="M1 3h15M1 8h15M1 13h15M11 1v4M5 6v4M9 11v4M36 9h10M57 4h8v8h-8zM81 4l8 8M89 4l-8 8"/></svg></div>
+   <div class="cols">
+    <div><p class="hd">Devices <small>Click to include or leave out</small></p><div class="devs"></div></div>
+    <div>
+     <p class="hd">Effect</p><div class="fxs"></div>
+     <label class="sl">Speed<input type="range" id="gp-speed" min="0" max="1" step=".01" value=".35"></label>
+     <label class="sl">Brightness<input type="range" id="gp-bright" min=".05" max="1" step=".01" value="1"></label>
+     <p class="hd">Color <small id="gp-hint"></small></p>
+     <input type="range" class="hue" id="gp-hue" min="0" max="359" value="16" aria-label="Color"><div class="sw"></div>
+     <p class="hd">Scenes</p><div class="scs"></div>
+    </div>
+   </div>
+  </figure>
+  <p class="try">A small working copy. Click around.</p>
+ </div>
+ </div>
+ <div class="fx" id="fx" aria-label="The 8 effects, playing live"></div>
+</div></section>
+
+<section class="band bar" id="glowbar"><div class="wide">
+ <div class="split">
+  <div>
+   <div class="head"><img src="img/glowbar-logo.png" alt=""><h2>Glowbar</h2></div>
+   <p class="lead">Your Windows 11 taskbar, but glass. Try a look on a picture of your own desktop first. The real taskbar only changes when you click Apply.</p>
+   <div class="row"><a class="btn ink" href="https://github.com/moodeng0/Glowbar/releases/latest/download/GlowbarSetup.exe">Download Glowbar</a></div>
+   <dl class="facts">
+    <div><dd>one-click looks</dd><dt>6</dt></div><div><dd>sides of the screen</dd><dt>4</dt></div><div><dd>download</dd><dt>1.6 MB</dt></div>
+   </dl>
+  </div>
+  <div class="show">
+  <figure class="win" id="gb" aria-label="A small working copy of the Glowbar window">
+   <div class="tbar"><img src="img/glowbar-logo.png" alt=""><b>Glowbar</b><span></span><svg class="wb" viewBox="0 0 92 16" aria-hidden="true"><path d="M1 3h15M1 8h15M1 13h15M11 1v4M5 6v4M9 11v4M36 9h10M57 4h8v8h-8zM81 4l8 8M89 4l-8 8"/></svg></div>
+   <div class="cols">
+    <div>
+     <p class="hd">Your taskbar <small>Try anything</small></p>
+     <div class="pic"><div class="pu start"></div><div class="pu qs"></div><div class="tb"><div class="p ic"></div><div class="p co"></div></div></div>
+     <div class="two"><div class="seg" data-key="edge" data-list="Left,Top,Right,Bottom" aria-label="Position"></div><div class="seg" data-key="icons" data-list="Left,Center" aria-label="Icons"></div></div>
+     <p class="hd">Looks <small>A finished look in one click</small></p><div class="looks"></div>
+    </div>
+    <div>
+     <div class="seg" data-key="tab" data-list="Glass,Clock,Pop-ups" aria-label="Part"></div>
+     <div class="tab" data-tab="Glass">
+      <p class="hd">Style</p><div class="seg" data-key="style" data-list="Normal,Clear,Blur,Solid" aria-label="Style"></div>
+      <p class="hd">Shape</p><div class="seg" data-key="shape" data-list="Full width,Floating,Split" aria-label="Shape"></div>
+      <label class="sl">Corners<input type="range" data-key="corner" id="gb-corner" min="0" max="20"></label>
+      <label class="sl">Gap<input type="range" data-key="gap" id="gb-gap" min="2" max="8"></label>
+      <p class="hd">Color</p><label class="sl">Tint<input type="range" data-key="tint" id="gb-tint" min="0" max="1" step=".02"></label><div class="sw"></div>
+     </div>
+     <div class="tab" data-tab="Clock">
+      <p class="hd">Clock</p><div class="seg wrap" data-key="clock" data-list="Windows,Bold,One line,Big" aria-label="Clock"></div>
+      <label class="ck"><input type="checkbox" data-key="date" id="gb-date">Show the date</label>
+      <label class="ck"><input type="checkbox" data-key="secs" id="gb-secs">Show seconds</label>
+      <label class="ck"><input type="checkbox" data-key="glow" id="gb-glow">Glowing time</label>
+     </div>
+     <div class="tab" data-tab="Pop-ups">
+      <p class="hd">Style</p><div class="seg" data-key="pstyle" data-list="Normal,Clear,Blur,Solid" aria-label="Pop-up style"></div>
+      <p class="hd">Edge</p><div class="seg wrap" data-key="pedge" data-list="None,Line,Glowbar,Rainbow" aria-label="Edge"></div>
+      <label class="sl">Glow<input type="range" data-key="pglow" id="gb-pglow" min="0" max="1" step=".02"></label>
+      <label class="sl">Roundness<input type="range" data-key="pround" id="gb-pround" min="0" max="20"></label>
+     </div>
+    </div>
+   </div>
+   <div class="ft"><i></i><span></span><button type="button" class="apply">Apply</button></div>
+  </figure>
+  <p class="try">A small working copy. Your real taskbar stays as it is.</p>
+ </div>
+ </div>
+ <div class="list">
+  <div><h3>Clear, blurred or solid</h3><p>Mix in as much of any color as you like.</p></div>
+  <div><h3>Floating or split</h3><p>Lift the bar off the edge, or give your apps and the clock their own pieces of glass.</p></div>
+  <div><h3>A better clock</h3><p>Bold, one line or big, with seconds, the date or a glow.</p></div>
+  <div><h3>Glass pop-ups</h3><p>Start, quick settings, notifications and the hidden icons can match, with a glowing edge if you like.</p></div>
+  <div><h3>Any side</h3><p>Left, top, right or bottom, with your icons at the start or in the center.</p></div>
+  <div><h3>Easy to undo</h3><p>Pick Normal or exit the app, and the usual look comes back.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="install"><div class="wide">
+ <h2>How to install</h2>
+ <div class="steps">
+  <div><h3>Close similar apps</h3><p>For Glowpane, that's SignalRGB, iCUE or Armoury Crate. For Glowbar, it's TranslucentTB or TaskbarX.</p></div>
+  <div><h3>Open the download</h3><p>It's one small setup file for each app.</p></div>
+  <div><h3>Click Install</h3><p>Glowpane also gets OpenRGB, the free program that talks to your lights, so Windows asks for permission once.</p></div>
+ </div>
+ <div class="need">
+  <div><h3>What Glowpane needs</h3><p>Windows 11 (64-bit). Windows 10 should work too, but hasn't been tested.</p></div>
+  <div><h3>What Glowbar needs</h3><p>Windows 11 (64-bit), version 22H2 or newer. Moving the taskbar needs the September 2026 update.</p></div>
+  <div class="warn"><h3>If Windows shows a warning</h3><p>The apps are new and not signed with a paid certificate yet. If you downloaded them here, click <b>More info</b>, then <b>Run anyway</b>.</p></div>
+ </div>
+</div></section>
+
+<section class="band asks" id="questions"><div class="wide">
+ <h2>Questions</h2>
+ <div class="list">
+  <div><h3>Will Glowpane find my devices?</h3><p>It can find many keyboards, mice, headsets, light strips, fans, motherboards and graphics cards. So far it's been tried on real Corsair, Glorious, ASUS and Hator devices. Open it to see what it finds.</p></div>
+  <div><h3>What do the apps know about me?</h3><p>Nothing. Your settings stay on your PC. Glowbar never goes online, and Glowpane only does during setup.</p></div>
+  <div><h3>Are they really free?</h3><p>Yes. Both are free software under the GPL-3.0 license, so you can use, change and share them.</p></div>
+  <div><h3>How do I remove them?</h3><p>Go to Windows Settings, then Apps. Removing Glowbar puts the normal taskbar back.</p></div>
+  <div><h3>How well tested are they?</h3><p>Both are new. Glowbar has only been tested on one PC so far, so tell me if something acts up.</p></div>
+  <div><h3>Something's broken?</h3><p>Report it for <a href="https://github.com/moodeng0/Glowpane/issues/new">Glowpane</a> or <a href="https://github.com/moodeng0/Glowbar/issues/new">Glowbar</a>, and say which version of Windows you have.</p></div>
+ </div>
+</div></section>
+</main>
+
+<footer class="wide">
+ <nav aria-label="Footer"><a class="name" href="#top"><img src="img/glowware-logo.png" alt="">Glow<i>ware</i></a><a href="https://github.com/moodeng0/Glowpane">Glowpane on GitHub</a><a href="https://github.com/moodeng0/Glowbar">Glowbar on GitHub</a></nav>
+ <p>Glowpane controls lights through <a href="https://openrgb.org">OpenRGB</a>, a separate free program. Glowware isn't affiliated with Microsoft, OpenRGB, TranslucentTB, TaskbarX or any brand named here.</p>
+</footer>
+</div>
+
+<script src="page.js"></script>
+</body>
+</html>
