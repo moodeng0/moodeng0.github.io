@@ -316,6 +316,314 @@ gb.addEventListener('click',e=>{
  else if(b.dataset.color)setBar({color:b.dataset.color,style:bar.style==='Normal'?'Blur':bar.style,tint:max(bar.tint,.4)});
 });
 gb.addEventListener('input',e=>{const i=e.target;if(i.dataset.key)setBar({[i.dataset.key]:i.type==='checkbox'?i.checked:+i.value})});
+// ---- Glowcrop's screen. It behaves like the app, and nothing you draw is saved or sent. ----
+const gc=$('#gc'),stage=$('.stage',gc),film=$('#gc-screen'),again=$('.again',gc),note=$('.note',gc);
+const SW=960,SH=624,accent=['#FF6FCB','#9A4DFF','#3B5BFF'],font=(size,weight=400)=>`${weight} ${size}px "Segoe UI",system-ui,sans-serif`;
+const wall=new Image();wall.onload=()=>{base=null;redraw()};wall.src='img/wall.svg';
+const windows=[{x:48,y:56,w:520,h:404},{x:640,y:120,w:272,h:330}],whole={x:0,y:0,w:SW,h:SH};
+const text=[[90,130,'Weekend in Lisbon',30,700,'#16131c'],[90,162,'Four people, two days, one very long list',16,400,'#5d5866'],
+ ...[['What','Who','Price','Booked'],['Train to Lisbon','Everyone','€ 84','Yes'],['Apartment near the river','Sam','€ 210','Yes'],['Boat tour at sunset','Kim','€ 96','Not yet'],['Dinner on Saturday','Noor','€ 140','Not yet']].flatMap((r,i)=>r.map((w,j)=>[[90,312,408,482][j],200+i*35,w,16,i?400:650,i?'#16131c':'#5d5866'])),
+ [90,386,'Apartment door code:',16,400,'#16131c'],[252,386,'4071',16,650,'#16131c'],[90,420,'Meet at platform 6 at 08:15.',16,400,'#16131c'],
+ [664,186,'Did anyone book the boat?',15,400,'#f1ecf0'],[726,232,'Not yet, doing it tonight',15,400,'#fff'],[664,278,'Send me the list please',15,400,'#f1ecf0'],[816,324,'One second',15,400,'#fff']];
+const boxOf=(a,b)=>({x:min(a[0],b[0]),y:min(a[1],b[1]),w:abs(a[0]-b[0]),h:abs(a[1]-b[1])}),inBox=(r,[x,y],more=0)=>x>=r.x-more&&y>=r.y-more&&x<=r.x+r.w+more&&y<=r.y+r.h+more;
+const rainbow=(g,r)=>{const f=g.createLinearGradient(r.x,r.y,r.x+r.w,r.y+r.h);accent.forEach((c,i)=>f.addColorStop(i/2,c));return f};
+const makeBase=k=>{ // the desktop that gets captured
+ const c=document.createElement('canvas'),g=c.getContext('2d');c.width=SW*k;c.height=SH*k;c.k=k;g.scale(k,k);
+ g.fillStyle='#020814';g.fillRect(0,0,SW,SH);
+ if(wall.naturalWidth)g.drawImage(wall,-47,0,1054,SH);
+ const [a,b]=windows;
+ for(const [r,body,hat] of [[a,'#fbfafd','#e9e6ee'],[b,'#1b1822','#25212e']]){
+  g.save();g.shadowColor='#000a';g.shadowBlur=34*k;g.shadowOffsetY=12*k;box(g,r.x,r.y,r.w,r.h,9,body);g.restore();
+  g.save();g.beginPath();g.roundRect(r.x,r.y,r.w,r.h,9);g.clip();g.fillStyle=hat;g.fillRect(r.x,r.y,r.w,32);g.restore();
+  g.strokeStyle=r===a?'#4b4654':'#cfc8d4';g.lineWidth=1.2;g.beginPath();
+  const x=r.x+r.w-86,y=r.y+16;g.moveTo(x,y);g.lineTo(x+9,y);g.rect(x+30,y-4.5,9,9);g.moveTo(x+60,y-4.500);g.lineTo(x+69,y+4.5);g.moveTo(x+69,y-4.5);g.lineTo(x+60,y+4.5);g.stroke();
+ }
+ for(const [x,y,w,mine] of [[652,186,204],[714,232,188,1],[652,278,184],[804,324,98,1]])box(g,x,y-17,w,34,10,mine?'#5b35d6':'#322d3c');
+ g.strokeStyle='#dcd8e2';g.lineWidth=1;g.beginPath();for(let i=0;i<4;i++){g.moveTo(90,217.5+i*35);g.lineTo(548,217.5+i*35)}g.stroke();
+ g.textBaseline='middle';
+ for(const t of text){g.font=font(t[3],t[4]);g.fillStyle=t[5];g.fillText(t[2],t[0],t[1]);t.w=g.measureText(t[2]).width}
+ g.fillStyle='#0b0a10d9';g.fillRect(0,SH-40,SW,40);
+ ['#4a94ff','#ffb52e','#1fd49a','#ff4d68','#a970ff'].forEach((c,i)=>box(g,SW/2-88+i*36,SH-32,24,24,6,c));
+ return c;
+};
+let base=null,view=whole;
+const tools={Pen:['P','M5 19l1-4L16 5l3 3L9 18Z'],Marker:['M','M8 4h8v7l-2 3v4l-4 2v-6l-2-3ZM8 9h8'],Line:['L','M6 18L18 6'],Arrow:['A','M6 18L18 6M10.5 6H18v7.5'],Box:['B','M5 6h14v12H5Z'],Circle:['O','M12 5a7 7 0 1 0 .01 0Z'],Text:['T','M6.5 8.200V6h11v2.200M12 6v12M10 18h4'],Numbers:['N','M12 4a8 8 0 1 0 .01 0ZM10.4 9.600L12.400 8.400V15.500'],Hide:['H','M5 5h4v4H5ZM15 5h4v4h-4ZM10 10h4v4h-4ZM5 15h4v4H5ZM15 15h4v4h-4Z']};
+const isShape=t=>/Line|Arrow|Box|Circle|Hide/.test(t);
+const mark=(tool,...p)=>({tool,color:'#FF2D55',thick:3.5,p});
+const crop={mode:'Area',sel:{x:58,y:92,w:500,h:356},path:null,marks:[mark('Marker',[84,162],[374,162]),mark('Numbers',[72,235]),mark('Numbers',[72,270]),mark('Box',[80,289],[552,322]),mark('Arrow',[438,388],[392,331]),mark('Text',[402,403]),mark('Hide',[246,373],[298,400])],undone:[],tool:null,color:'#FF2D55',thick:3.5,drag:null,at:null};
+crop.marks[1].word='1';crop.marks[2].word='2';crop.marks[5].word='Book this one!';
+const drawMark=(g,m,from)=>{
+ const t=m.thick,[a,b]=m.p,r=b&&boxOf(a,b);
+ g.save();g.strokeStyle=g.fillStyle=m.color;g.lineWidth=t;g.lineCap=g.lineJoin='round';g.beginPath();
+ if(m.tool==='Pen'||m.tool==='Marker'){
+  if(m.tool==='Marker'){g.globalAlpha=.42;g.lineWidth=8+t*3}
+  g.moveTo(...a);for(let i=1;i<m.p.length-1;i++){const p=m.p[i],q=m.p[i+1];g.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}
+  g.lineTo(...m.p.at(-1));g.stroke();
+ }
+ else if(m.tool==='Line'){g.moveTo(...a);g.lineTo(...b);g.stroke()}
+ else if(m.tool==='Arrow'){
+  const x=b[0]-a[0],y=b[1]-a[1],long=hypot(x,y);
+  if(long>1){const u=x/long,v=y/long,head=min(9+t*3.2,long),half=head*.52,e=[b[0]-u*head*.8,b[1]-v*head*.8],q=[b[0]-u*head,b[1]-v*head];
+   if(long>head){g.moveTo(...a);g.lineTo(...e);g.stroke();g.beginPath()}
+   g.moveTo(...b);g.lineTo(q[0]-v*half,q[1]+u*half);g.lineTo(...e);g.lineTo(q[0]+v*half,q[1]-u*half);g.fill()}
+ }
+ else if(m.tool==='Box'){g.roundRect(r.x,r.y,r.w,r.h,2+t/2);g.stroke()}
+ else if(m.tool==='Circle'){g.ellipse(r.x+r.w/2,r.y+r.h/2,r.w/2,r.h/2,0,0,7);g.stroke()}
+ else if(m.tool==='Text'){g.font=font(9+t*2.6,600);g.textBaseline='middle';g.fillText(m.word,...a)}
+ else if(m.tool==='Numbers'){
+  const s=9+t*1.5,c=hex(m.color),top=c[0]*.3+c[1]*.59+c[2]*.11>165?'#000000e6':'#fff';
+  g.fillStyle=top;g.arc(...a,s+1.5,0,7);g.fill();g.beginPath();g.fillStyle=m.color;g.arc(...a,s,0,7);g.fill();
+  g.fillStyle=top;g.font=font(s*1.15,600);g.textAlign='center';g.textBaseline='middle';g.fillText(m.word,a[0],a[1]+.5);
+ }
+ else if(r.w>=1&&r.h>=1){ // Hide: big squares that stay in place while the box grows
+  const s=9+t*1.2,x=floor(r.x/s),y=floor(r.y/s),n=Math.ceil((r.x+r.w)/s)-x,o=Math.ceil((r.y+r.h)/s)-y,k=from.k,c=document.createElement('canvas'),h=c.getContext('2d');c.width=n;c.height=o;
+  // The average color of each square: many faint copies, each a little further
+  h.imageSmoothingEnabled=true;for(let i=0;i<36;i++){h.globalAlpha=1/(i+1);h.drawImage(from,(x*s+(i%6-2.5)*s/6)*k,(y*s+((i/6|0)-2.500)*s/6)*k,n*s*k,o*s*k,0,0,n,o)}
+  g.rect(r.x,r.y,r.w,r.h);g.clip();g.imageSmoothingEnabled=false;g.drawImage(c,x*s,y*s,n*s,o*s);
+ }
+ g.restore();
+};
+const trace=(g,p)=>{g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](...q));g.closePath()};
+const capture=(g,from)=>{ // what's inside the area, with everything you drew
+ g.save();if(crop.path)trace(g,crop.path);else{g.beginPath();g.rect(crop.sel.x,crop.sel.y,crop.sel.w,crop.sel.h)}g.clip();
+ g.drawImage(from,0,0,SW,SH);for(const m of crop.marks)drawMark(g,m,from);if(crop.drag?.mark)drawMark(g,crop.drag.mark,from);
+ g.restore();
+};
+const windowAt=p=>windows.find(w=>inBox(w,p))||whole;
+const drawCrop=()=>{
+ const g=fit(film),k=film.width/view.w,u=view.w/film.clientWidth,phase=gc.dataset.phase,{sel,path,drag,at,mode}=crop;
+ if(!film.width)return;
+ if(base?.k!==k)base=makeBase(k);
+ g.save();g.setTransform(k,0,0,k,-view.x*k,-view.y*k);g.drawImage(base,0,0,SW,SH);
+ const shows=sel&&(phase==='edit'||drag?.kind==='new');
+ if(phase!=='idle'){g.fillStyle=`rgb(0 0 0/${shows?.55:.4})`;g.fillRect(0,0,SW,SH)}
+ const edge=(r,glow)=>{g.save();g.strokeStyle=rainbow(g,r);g.lineWidth=2*u;g.shadowColor='#9a4dff99';g.shadowBlur=glow*min(2,devicePixelRatio||1);if(path&&shows){trace(g,path);g.stroke()}else g.strokeRect(r.x-u,r.y-u,r.w+2*u,r.h+2*u);g.restore()};
+ if(shows){
+  capture(g,base);edge(sel,14);
+  if(phase==='edit'&&!path&&!drag?.mark&&drag?.kind!=='new')for(const i of [0,.5,1])for(const j of [0,.5,1])if(i!==.5||j!==.5){
+   const x=sel.x+sel.w*i,y=sel.y+sel.h*j;g.beginPath();g.fillStyle='#fff';g.arc(x,y,4.6*u,0,7);g.fill();g.beginPath();g.fillStyle=accent[i+j|0];g.arc(x,y,2.5*u,0,7);g.fill();
+  }
+  const size=`${sel.w*2|0} × ${sel.h*2|0}`;g.font=font(12.500*u,600);
+  const w=g.measureText(size).width+20*u,h=23*u,out=sel.y-view.y>32*u,x=out?sel.x:sel.x+9*u,y=out?sel.y-31*u:sel.y+9*u;
+  box(g,x,y,w,h,h/2,'#131014e6');g.fillStyle='#f4f0f3';g.textAlign='center';g.textBaseline='middle';g.fillText(size,x+w/2,y+h/2+.5*u);
+ }
+ else if(phase==='pick'){
+  if(drag?.path){g.strokeStyle=rainbow(g,whole);g.lineWidth=2.5*u;g.lineJoin='round';g.beginPath();drag.path.forEach((p,i)=>g[i?'lineTo':'moveTo'](...p));g.stroke()}
+  else if(at&&mode==='Window'){const r=windowAt(at);g.drawImage(base,r.x*base.k,r.y*base.k,r.w*base.k,r.h*base.k,r.x,r.y,r.w,r.h);edge(r,18)}
+  else if(at&&mode==='Area'){const r=windowAt(at);g.strokeStyle='#ffffff73';g.lineWidth=1.5*u;g.strokeRect(r.x,r.y,r.w,r.h)}
+ }
+ // The magnifier shows the pixels around the mouse
+ if(at&&!crop.touch&&(phase==='pick'&&/Area|Freehand/.test(mode)||drag?.kind==='side')){
+  const s=92*u,n=15,d=s/n,far=20*u,x=at[0]+far+s>view.x+view.w?at[0]-far-s:at[0]+far,y=at[1]+far+s>view.y+view.h?at[1]-far-s:at[1]+far;
+  g.save();g.shadowColor='#000c';g.shadowBlur=16;box(g,x,y,s,s,10*u,'#131014');g.restore();
+  g.save();g.beginPath();g.roundRect(x,y,s,s,10*u);g.clip();g.imageSmoothingEnabled=false;
+  g.drawImage(base,at[0]*base.k-n/2,at[1]*base.k-n/2,n,n,x,y,s,s);
+  g.fillStyle='#9a4dff45';g.fillRect(x,y+d*7,s,d);g.fillRect(x+d*7,y,d,s);g.strokeStyle='#fff';g.lineWidth=1.5*u;g.strokeRect(x+d*7,y+d*7,d,d);g.restore();
+  g.strokeStyle='#ffffff40';g.lineWidth=u;g.beginPath();g.roundRect(x,y,s,s,10*u);g.stroke();
+ }
+ g.restore();
+};
+let waits=false;
+const redraw=()=>{if(!waits){waits=true;requestAnimationFrame(()=>{waits=false;drawCrop()})}};
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,cell=(attr,name,d)=>`<button type="button" ${attr} aria-label="${name}" title="${name}">${svg(d)}</button>`;
+const cross='M7 7l10 10M17 7L7 17';
+$('.modes',gc).innerHTML=Object.entries({Area:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4',Window:'M4 5h16v14H4ZM4 9h16',Screen:'M3 5h18v11H3ZM12 16v3M8 19.500h8',Freehand:'M5 14c-3-7 6-11 11-8s5 11-2 12-4-6 1-5'}).map(([n,d])=>`<button type="button" data-mode="${n}">${svg(d)}${n}</button>`).join('')+'<hr>'+cell('class="close"','Close (Esc)',cross);
+$('.tools',gc).innerHTML=Object.entries(tools).map(([n,[k,d]])=>cell(`data-tool="${n}"`,`${n} (${k})`,d)).join('')+'<hr><button type="button" class="tint" aria-label="Color and thickness" title="Color and thickness"><i class="dot"></i></button><hr>'+cell('class="undo"','Undo (Ctrl + Z)','M8 5L4.500 8.500 8 12M5 8.500h8.500a5 5 0 0 1 0 10H9')+cell('class="redo"','Redo (Ctrl + Y)','M16 5l3.500 3.500L16 12M19 8.500h-8.500a5 5 0 0 0 0 10H15');
+$('.ends',gc).innerHTML=cell('class="read"','Copy the text in it (Ctrl + T)','M4 7.500V4h3.500M16.500 4H20v3.500M20 16.500V20h-3.500M7.500 20H4v-3.500M8.500 8.500h7M12 8.500V16')+cell('class="save"','Save and copy (Ctrl + S)','M5 5h11l3 3v11H5ZM8 5v4h7V5M8 19v-6h8v6')+'<button type="button" class="copy">Copy</button><hr>'+cell('class="close"','Close (Esc)',cross);
+swatches($('.colors .sw',gc));
+const [toolBar,ends,colors]=['.tools','.ends','.colors'].map(q=>$(q,gc));
+const place=()=>{ // the bars go next to the area, or in it if there's no room
+ view=gc.clientWidth<520?{x:8,y:26,w:600,h:470}:whole;
+ for(const e of [toolBar,ends,colors])e.style.translate='';
+ if(!crop.sel||view!==whole)return;
+ const W=stage.clientWidth,H=stage.clientHeight,s=W/view.w,l=crop.sel.x*s,t=crop.sel.y*s,r=l+crop.sel.w*s,b=t+crop.sel.h*s,G=8,R=6;
+ const keep=(v,lo,hi)=>max(lo,min(v,hi)),[tw,th]=[toolBar.offsetWidth,toolBar.offsetHeight],[ew,eh]=[ends.offsetWidth,ends.offsetHeight];
+ const ex=keep(r-ew,R,W-R-ew),ey=keep(b+G+eh<=H-R?b+G:b-t<130&&t-G-eh>=R?t-G-eh:b-G-eh,R,H-R-eh);
+ let x=keep(r+G+tw<=W-R?r+G:l-G-tw>=R?l-G-tw:r-G-tw,R,W-R-tw),y=keep(b-th,R,H-R-th);
+ if(x<ex+ew+4&&x+tw+4>ex&&y<ey+eh+4&&y+th+4>ey){if(ey-6-th>=R)y=ey-6-th;else x=ex-6-tw>=R?ex-6-tw:min(ex+ew+6,W-R-tw)}
+ toolBar.style.translate=`${x}px ${y}px`;ends.style.translate=`${ex}px ${ey}px`;
+ colors.style.translate=`${x-222>=R?x-222:x+tw+6}px ${keep(y+th*.7-40,R,H-R-colors.offsetHeight)}px`;
+};
+const showCrop=()=>{
+ const pick=gc.dataset.phase==='pick';
+ for(const b of $$('[data-mode]',gc))b.setAttribute('aria-pressed',b.dataset.mode===crop.mode);
+ for(const b of $$('[data-tool]',gc))b.setAttribute('aria-pressed',b.dataset.tool===crop.tool);
+ $('.undo',gc).disabled=!crop.marks.length;$('.redo',gc).disabled=!crop.undone.length;
+ $('.dot',gc).style.background=crop.color;$('#gc-thick').value=crop.thick;line($('#gc-thick'));
+ if(crop.drag&&!pick||crop.drag?.moved)gc.dataset.drag='';else delete gc.dataset.drag;
+ place();redraw();
+};
+const phase=p=>{gc.dataset.phase=p;delete gc.dataset.colors};
+const startOver=()=>{stopTyping();Object.assign(crop,{sel:null,path:null,marks:[],undone:[],tool:null,drag:null});note.classList.remove('on');phase('pick');showCrop()};
+const choose=r=>{crop.sel={...r};crop.path=null;phase('edit')};
+// Words you type on the picture
+let typing=null;
+const stopTyping=()=>{
+ if(!typing)return;
+ const {input,m}=typing;typing=null;m.word=input.value.trim();input.remove();
+ if(m.word){crop.marks.push(m);crop.undone=[]}
+ showCrop();
+};
+const startTyping=m=>{
+ const s=film.clientWidth/view.w,size=9+m.thick*2.6,input=document.createElement('input'),x=(m.p[0][0]-view.x)*s;
+ input.type='text';input.className='write';input.setAttribute('aria-label','Words on the picture');
+ input.style.cssText=`left:${x-6}px;top:${(m.p[0][1]-view.y-size*.8)*s}px;height:${size*1.6*s}px;max-width:${film.clientWidth-x+2}px;color:${m.color};font-size:${size*s}px`;
+ typing={input,m};stage.append(input);input.focus({preventScroll:true});
+ input.size=6;input.addEventListener('input',()=>{input.size=max(6,input.value.length+1)});
+ input.addEventListener('blur',stopTyping);
+ input.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){stopTyping();film.focus({preventScroll:true})}});
+};
+// The mouse on the picture
+const spot=e=>{const r=film.getBoundingClientRect();return[view.x+(e.clientX-r.left)/r.width*view.w,view.y+(e.clientY-r.top)/r.height*view.h]};
+const sideAt=p=>{
+ const r=crop.sel;if(gc.dataset.phase!=='edit'||crop.path)return[0,0];
+ const u=view.w/film.clientWidth,out=(crop.touch?16:8)*u,into=crop.tool?2*u:min(out,r.w/3,r.h/3);
+ if(!inBox(r,p,out))return[0,0];
+ const near=(v,lo,hi)=>v<lo+into?-1:v>hi-into?1:0;
+ return[near(p[0],r.x,r.x+r.w),near(p[1],r.y,r.y+r.h)];
+};
+const hold=p=>[max(0,min(SW,p[0])),max(0,min(SH,p[1]))];
+const down=p=>{
+ stopTyping();delete gc.dataset.colors;crop.at=p;
+ const phase=gc.dataset.phase;if(phase==='idle')return;
+ if(phase==='pick'){crop.drag=crop.mode==='Area'?{kind:'new',from:p}:crop.mode==='Freehand'?{kind:'path',path:[p]}:{kind:'pick'};return showCrop()}
+ const [sx,sy]=sideAt(p),r=crop.sel;
+ if(sx||sy)crop.drag={kind:'side',x:sx?sx<0?r.x+r.w:r.x:null,y:sy?sy<0?r.y+r.h:r.y:null};
+ else if(crop.tool){
+  if(!inBox(r,p))return;
+  const m={tool:crop.tool,color:crop.color,thick:crop.thick,p:isShape(crop.tool)?[p,p]:[p]};
+  if(crop.tool==='Numbers')m.word=''+(crop.marks.filter(m=>m.tool==='Numbers').length+1);
+  crop.drag={kind:'mark',mark:m};
+ }
+ else crop.drag=inBox(r,p)?{kind:'move',last:p}:{kind:'new',from:p};
+ showCrop();
+};
+const straight=(tool,a,p)=>{
+ const x=p[0]-a[0],y=p[1]-a[1],long=hypot(x,y),turn=Math.round(Math.atan2(y,x)/(PI/4))*PI/4,side=max(abs(x),abs(y));
+ return /Box|Circle|Hide/.test(tool)?[a[0]+side*Math.sign(x),a[1]+side*Math.sign(y)]:[a[0]+cos(turn)*long,a[1]+sin(turn)*long];
+};
+const drag=(p,shift=false)=>{
+ crop.at=p;const d=crop.drag,r=crop.sel,q=hold(p);if(!d)return redraw();
+ if(d.kind==='new'){const n=boxOf(d.from,q);if(max(n.w,n.h)>=4){d.moved=true;const to=hold(shift?straight('Box',d.from,q):q);crop.sel=boxOf(d.from,to);crop.path=null}}
+ else if(d.kind==='path'){d.moved=true;const l=d.path.at(-1);if(hypot(l[0]-q[0],l[1]-q[1])>=2)d.path.push(q)}
+ else if(d.kind==='move'){
+  const x=max(-r.x,min(p[0]-d.last[0],SW-r.x-r.w)),y=max(-r.y,min(p[1]-d.last[1],SH-r.y-r.h));
+  d.last=[d.last[0]+x,d.last[1]+y];r.x+=x;r.y+=y;crop.path=crop.path?.map(q=>[q[0]+x,q[1]+y])||null;
+ }
+ else if(d.kind==='side')crop.sel=Object.assign(boxOf([d.x??r.x,d.y??r.y],[d.x==null?r.x+r.w:q[0],d.y==null?r.y+r.h:q[1]]));
+ else if(d.mark){
+  const m=d.mark;
+  if(isShape(m.tool))m.p[1]=shift?straight(m.tool,m.p[0],p):p;
+  else if(/Pen|Marker/.test(m.tool)){if(shift)m.p=[m.p[0],straight('Line',m.p[0],p)];else m.p.push(p)}
+  else m.p[0]=p;
+ }
+ showCrop();
+};
+const up=p=>{
+ const d=crop.drag;crop.drag=null;if(!d)return;
+ if(d.kind==='new'&&!d.moved){if(gc.dataset.phase==='pick')choose(windowAt(p))}
+ else if(d.kind==='new')phase('edit');
+ else if(d.kind==='pick')choose(windowAt(p));
+ else if(d.kind==='path'){
+  const xs=d.path.map(q=>q[0]),ys=d.path.map(q=>q[1]),r=boxOf([min(...xs),min(...ys)],[max(...xs),max(...ys)]);
+  if(d.path.length>2&&r.w>4&&r.h>4){choose(r);crop.path=d.path}
+ }
+ else if(d.mark){
+  const m=d.mark;
+  if(m.tool==='Text'){showCrop();return startTyping(m)}
+  if(!isShape(m.tool)||hypot(m.p[0][0]-m.p[1][0],m.p[0][1]-m.p[1][1])>=3){crop.marks.push(m);crop.undone=[]}
+ }
+ showCrop();
+};
+const undo=()=>{const m=crop.marks.pop();if(m)crop.undone.push(m);showCrop()},redo=()=>{const m=crop.undone.pop();if(m)crop.marks.push(m);showCrop()};
+// Copy, save and read. Your own click really copies it. The page showing itself off doesn't touch your clipboard.
+const picture=k=>{
+ const c=document.createElement('canvas'),r=crop.sel;c.width=max(1,r.w*k|0);c.height=max(1,r.h*k|0);
+ const g=c.getContext('2d');g.setTransform(k,0,0,k,-r.x*k,-r.y*k);capture(g,k===base.k?base:makeBase(k));return c;
+};
+const say=(title,words)=>{$('b',note).textContent=title;$('span',note).textContent=words;note.classList.add('on');clearTimeout(note.timer);note.timer=setTimeout(()=>note.classList.remove('on'),6000)};
+const finish=async(how,real)=>{
+ stopTyping();if(gc.dataset.phase!=='edit')return;
+ const r={...crop.sel},size=`${r.w*2|0} × ${r.h*2|0}`,big=real&&how!=='read'?picture(2):null,small=picture(base.k);
+ const hidden=crop.marks.filter(m=>m.tool==='Hide').map(m=>boxOf(...m.p));
+ const lines=new Map();for(const t of text)if(inBox(r,[t[0]+3,t[1]])&&inBox(r,[t[0]+t.w-3,t[1]])&&!hidden.some(h=>inBox(h,[t[0]+t.w/2,t[1]])))lines.set(t[1],[...lines.get(t[1])||[],t[2]]);
+ const words=[...lines.values()].map(l=>l.join(' ')).join('\n');
+ const thumb=$('canvas',note),g=thumb.getContext('2d'),W=thumb.width=148,H=thumb.height=96,s=max(W/small.width,H/small.height);g.drawImage(small,(W-small.width*s)/2,(H-small.height*s)/2,small.width*s,small.height*s);
+ if(!still){
+  const at=stage.getBoundingClientRect(),c=small,z=at.width/view.w,x=(r.x-view.x)*z,y=(r.y-view.y)*z,w=r.w*z;
+  c.className='fly';c.style.width=w+'px';stage.append(c);
+  c.animate([{transform:`translate(${x}px,${y}px)`,filter:'brightness(2.2)'},{transform:`translate(${x+w*.03}px,${y-14}px) scale(.94)`,filter:'brightness(1)',offset:.3},{transform:`translate(${at.width-90}px,${at.height-66}px) scale(${74/w})`,opacity:.4}],{duration:720,easing:'cubic-bezier(.5,0,.2,1)'}).finished.catch(()=>{}).then(()=>c.remove());
+ }
+ phase('idle');showCrop();
+ const tell=(...a)=>setTimeout(()=>say(...a),still?0:520);
+ if(how==='read'&&!words)return tell('No words found','Try a part with some text in it.');
+ try{
+  if(real&&how==='read')await navigator.clipboard.writeText(words);
+  if(big){
+   const file=new Promise((ok,no)=>big.toBlob(b=>b?ok(b):no(Error()),'image/png'));
+   if(how==='save'){const a=document.createElement('a');a.href=URL.createObjectURL(await file);a.download='Screenshot.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
+   else await navigator.clipboard.write([new ClipboardItem({'image/png':file})]);
+  }
+  tell(...how==='read'?['Text copied',words.replace(/\n/g,' ')]:[how==='save'?'Saved':'Copied',how==='save'?'Look in your downloads.':real?`${size}. Paste it anywhere.`:size]);
+ }catch{tell("Couldn't copy it","Your browser doesn't allow that here. The app can.")}
+};
+film.addEventListener('pointerdown',e=>{if(e.button)return;crop.touch=e.pointerType==='touch';gc.dataset.mouse='';e.preventDefault();film.focus({preventScroll:true});film.setPointerCapture(e.pointerId);down(spot(e))});
+film.addEventListener('pointermove',e=>{
+ const p=spot(e);if(e.pointerType==='touch'&&!crop.drag)return;drag(p,e.shiftKey);
+ const [x,y]=sideAt(p),pick=gc.dataset.phase==='pick';
+ if(!crop.drag)film.style.cursor=gc.dataset.phase==='idle'?'default':pick?crop.mode==='Window'?'pointer':'crosshair':x&&y?x===y?'nwse-resize':'nesw-resize':x?'ew-resize':y?'ns-resize':crop.tool?inBox(crop.sel,p)?crop.tool==='Text'?'text':'crosshair':'default':inBox(crop.sel,p)?'move':'crosshair';
+});
+film.addEventListener('pointerup',e=>up(spot(e)));film.addEventListener('pointercancel',()=>{crop.drag=null;showCrop()});
+film.addEventListener('pointerleave',()=>{if(!crop.drag){crop.at=null;redraw()}});
+gc.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const {mode,tool,color}=b.dataset;
+ if(!b.matches('.copy,.save,.read'))stopTyping();
+ if(mode){if(mode==='Screen')choose(whole);else crop.mode=mode;showCrop()} // there's one screen, so it's picked right away
+ else if(tool){crop.tool=crop.tool===tool?null:tool;showCrop()}
+ else if(color){crop.color=color;showCrop()}
+ else if(b.matches('.tint')){gc.toggleAttribute('data-colors');place()}
+ else if(b.matches('.undo'))undo();else if(b.matches('.redo'))redo();
+ else if(b.matches('.close')){phase('idle');showCrop()}
+ else if(b.matches('.again')){startOver();if(e.detail)film.focus({preventScroll:true})}
+ else finish(b.classList[0],e.isTrusted);
+});
+$('#gc-thick').addEventListener('input',e=>{crop.thick=+e.target.value;showCrop()});
+gc.addEventListener('keydown',e=>{
+ delete gc.dataset.mouse; // someone using keys should see where they are
+ const k=e.key.toLowerCase(),cmd=e.ctrlKey||e.metaKey,edit=gc.dataset.phase==='edit',on=e.target===film;let used=true;
+ if(k==='escape'){if(gc.dataset.colors!=null)delete gc.dataset.colors;else phase('idle');showCrop()}
+ else if(!edit)used=false;
+ else if(cmd&&k==='z')e.shiftKey?redo():undo();
+ else if(cmd&&k==='y')redo();
+ else if(on&&(k==='enter'||cmd&&k==='c'))finish('copy',e.isTrusted);
+ else if(on&&cmd&&k==='s')finish('save',e.isTrusted);
+ else if(on&&k.startsWith('arrow')){
+  const r=crop.sel,x=k==='arrowleft'?-2:k==='arrowright'?2:0,y=k==='arrowup'?-2:k==='arrowdown'?2:0;
+  if(e.shiftKey&&!crop.path){r.w=max(4,min(r.w+x,SW-r.x));r.h=max(4,min(r.h+y,SH-r.y))}
+  else{crop.drag={kind:'move',last:[0,0]};drag([x,y]);crop.drag=null}
+  showCrop();
+ }
+ else if(!cmd&&!e.altKey&&e.target.type!=='range'){const t=Object.keys(tools).find(t=>tools[t][0].toLowerCase()===k);if(t){crop.tool=crop.tool===t?null:t;showCrop()}else used=false}
+ else used=false;
+ if(used)e.preventDefault();
+});
+new ResizeObserver(showCrop).observe(stage);
+
+// ---- GlowUI isn't out yet, so this is only a drawing of the idea ----
+const gu=$('#gu'),cut=$('#gu-cut'),play=$('.play',gu);
+const folders=[['Documents','2.4 GB'],['Pictures','18.6 GB'],['Projects','7.1 GB'],['Screenshots','312 MB']],files=[['Trip plan.docx','48 KB'],['Shopping list.txt','2 KB']];
+const explorer=glass=>`<div class="ex${glass?' glass':''}" aria-hidden="true"><div><div class="hat"><i class="fo"></i>Home<svg viewBox="0 0 70 12"><path d="M1 6h9M30 1.500h9v9h-9ZM60 1.500l9 9M69 1.500l-9 9"/></svg></div><div class="way">Home</div><div class="side">${['Home','Desktop','Downloads','Music','Videos'].map(n=>`<p><i class="fo"></i>${n}</p>`).join('')}</div><div class="rows"><p>Name<span>Size</span></p>${folders.map(([n,s])=>`<p><i class="fo"></i>${n}<span class="big">${glass?s:''}</span></p>`).join('')}${files.map(([n,s])=>`<p><i class="fi"></i>${n}<span>${s}</span></p>`).join('')}</div></div></div>`;
+$('.wall',gu).insertAdjacentHTML('afterend',explorer(false)+explorer(true));
+const songs=[['Night drive','A song you like'],['Slow rain','Another one'],['Neon city','One more']];let song=0;
+const showSong=()=>{$('.play div b',gu).textContent=songs[song][0];$('.play div span',gu).textContent=songs[song][1];$('.hold',gu).setAttribute('aria-label',play.classList.contains('off')?'Play':'Pause')};
+showSong();
+$('.hold',gu).addEventListener('click',()=>{play.classList.toggle('off');showSong()});
+$('.skip',gu).addEventListener('click',()=>{song=(song+1)%songs.length;play.classList.remove('off');showSong();if(!still)$('.play>div',gu).animate([{opacity:0,transform:'translateX(26px)'},{opacity:1,transform:'none'}],{duration:350,easing:'cubic-bezier(.16,1,.3,1)'})});
+const cutAt=v=>{gu.classList.add('held');gu.style.setProperty('--cut',v+'%');cut.value=v};
+cut.addEventListener('input',()=>cutAt(cut.value));
+gu.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const r=gu.getBoundingClientRect();cutAt((e.clientX-r.left)/r.width*100)}});
+gu.addEventListener('pointerleave',()=>{gu.classList.remove('held');gu.style.removeProperty('--cut')});
+
 // A streak of light that flies across something
 const sweep=(e,duration=1000)=>{
  const s=document.createElement('i');s.className='streak';e.prepend(s);
@@ -391,7 +699,7 @@ if(!still){
  // ---- Things swoosh in the first time you see them ----
  const from={left:'translateX(-120px) skewX(14deg)',right:'translateX(140px) skewX(-8deg)',up:'translateY(70px) scale(.94)'};
  const parts=new Map();
- for(const [q,way] of [['.split .head,.split .lead,.split .row,.facts>div','left'],['.show','right'],['.fx>div,.list>div,.steps>div,.need>div','up'],['#install h2,#questions h2','left']])
+ for(const [q,way] of [['.split .head,.split .lead,.split .row,.facts>div','left'],['.split:not(.flip) .show','right'],['.flip .show','left'],['.fx>div,.list>div,.steps>div,.need>div','up'],['#install h2,#questions h2','left']])
   for(const e of $$(q))parts.set(e,{way,wait:min(6,[...e.parentNode.children].indexOf(e))*65});
  const arrive=e=>{
   const p=parts.get(e);if(!p)return;
@@ -402,23 +710,39 @@ if(!still){
  for(const e of parts.keys())arriving.observe(e);
  addEventListener('focusin',e=>{for(let p=e.target;p;p=p.parentElement)arrive(p)});
  const streaks=new IntersectionObserver(list=>list.forEach(e=>{if(e.isIntersecting){streaks.unobserve(e.target);sweep(e.target,1200)}}),{threshold:.15});
- $$('.pane,.bar').forEach(e=>streaks.observe(e));
+ $$('.pane,.bar,.crop,.soon').forEach(e=>streaks.observe(e));
 
  // ---- Each window shows itself off until you take over ----
- const tour=(win,steps)=>{
+ const tour=(win,steps,screen)=>{
   const hand=document.createElement('div');hand.className='hand';hand.setAttribute('aria-hidden','true');
   hand.innerHTML='<svg viewBox="0 0 22 30"><path d="M2 2v21l5.5-4.5L11 27l4-1.7-3.400-8H19Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   win.append(hand);
-  let i=0,shown=false,rest=now()+1800;
+  let i=0,shown=false,rest=now()+(screen?3200:1800);
   new IntersectionObserver(([e])=>{shown=e.isIntersecting},{threshold:.45}).observe(win);
   const pause=ms=>{rest=max(rest,now()+ms);hand.classList.remove('on')};
   win.addEventListener('pointermove',()=>pause(3500));
-  win.addEventListener('pointerdown',()=>pause(15000));
+  win.addEventListener('pointerdown',()=>{i=0;pause(screen?40000:15000)});
   win.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))pause(15000)});
+  // Drags over Glowcrop's screen, from one place to another. With only one place it's a click.
+  const swipe=async([x1,y1,x2=x1,y2=y1])=>{
+   if(gc.dataset.phase==='idle'||!inBox(view,[x1,y1])||!inBox(view,[x2,y2],1))return;
+   const go=(x,y)=>{const a=win.getBoundingClientRect(),b=film.getBoundingClientRect(),z=b.width/view.w;hand.style.translate=`${b.left-a.left+(x-view.x)*z}px ${b.top-a.top+(y-view.y)*z}px`};
+   hand.classList.add('on');go(x1,y1);await new Promise(r=>setTimeout(r,900));if(now()<rest)return;
+   const long=hypot(x2-x1,y2-y1),time=long?380+long*1.1:0,start=now();
+   crop.touch=false;hand.style.transitionProperty='opacity';down([x1,y1]);
+   await new Promise(done=>{const f=()=>{
+    const p=time?clamp((now()-start)/time):1,s=smooth(p),x=x1+(x2-x1)*s,y=y1+(y2-y1)*s;
+    if(now()<rest){if(crop.drag){crop.drag=null;showCrop()}return done()}
+    go(x,y);if(long)drag([x,y]);if(p<1)requestAnimationFrame(f);else{up([x2,y2]);crop.at=null;redraw();done()}
+   };f()});
+   hand.style.transitionProperty='';
+  };
   const next=async()=>{
    if(!shown||document.hidden||now()<rest)return setTimeout(next,400);
-   const goal=$(steps[i++%steps.length],win);
-   if(!goal?.offsetWidth||goal.disabled)return setTimeout(next,60);
+   const todo=steps[i++%steps.length];
+   if(typeof todo!=='string'){await swipe(todo);return setTimeout(next,now()<rest?400:650)}
+   const goal=$(todo,win);
+   if(!goal?.offsetWidth||goal.disabled||getComputedStyle(goal).visibility==='hidden')return setTimeout(next,60);
    const a=win.getBoundingClientRect(),b=goal.getBoundingClientRect();
    hand.classList.add('on');hand.style.translate=`${b.left-a.left+b.width*.55}px ${b.top-a.top+b.height*.5}px`;
    await new Promise(r=>setTimeout(r,900));
@@ -431,6 +755,7 @@ if(!still){
   next();
  };
  tour(gp,['[data-name=Ocean]','[data-name=Comet]','[data-color="#FF0000"]','[data-name=Rainbow]','[data-name=Galaxy]','.dev:nth-child(3)','[data-name=Fire]','.dev:nth-child(3)','[data-name=Neon]','[data-name=Sunset]']);
+ tour(gc,['.copy','.again',[58,92,558,448],'[data-tool=Marker]',[84,162,374,162],'[data-tool=Box]',[80,289,552,322],'[data-tool=Arrow]',[438,392,392,331],'[data-tool=Hide]',[246,373,298,400],'.copy','.again','[data-mode=Window]',[780,390],'.read','.again','[data-mode=Area]',[58,92,558,448],'[data-tool=Numbers]',[72,235],[72,270],[72,305],'[data-tool=Circle]',[470,287,552,323],'.copy'],true);
  tour(gb,['[data-name=Frost]','[data-name=Sunset]','[data-key=edge] [data-value=Top]','[data-name=Mint]','[data-key=edge] [data-value=Left]','[data-key=edge] [data-value=Bottom]','[data-key=tab] [data-value=Clock]','[data-value="One line"]','[data-value=Big]','[data-key=tab] [data-value=Pop-ups]','[data-value=Rainbow]','[data-value=Glowbar]','[data-key=tab] [data-value=Glass]','[data-name=Ocean]','.apply']);
 }
 }

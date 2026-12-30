@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Glowware apps</title>
-<meta name="claude:search" content="Home page for Glowware, a family of free Windows apps. People try Glowpane (RGB lighting control) and Glowbar (a glass taskbar for Windows 11) in small working copies of both windows, then download them. A drawn desk on top copies the visitor's mouse and keyboard. Dark desk, then an orange band and a green band. Also: landing page, product site, app download page.">
+<meta name="claude:search" content="Home page for Glowware, a family of free Windows apps. People try Glowpane (RGB lighting control), Glowbar (a glass taskbar for Windows 11) and Glowcrop (screenshots) in small working copies, then download them. GlowUI is shown as coming soon. A drawn desk on top copies the visitor's mouse and keyboard. Dark desk, then an orange, a green, a violet and a blue band. Also: landing page, product site, app download page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Free Windows apps that glow. Glowpane controls all your RGB lights. Glowbar turns the Windows 11 taskbar to glass.">
+<meta name="description" content="Free Windows apps that glow. Glowpane controls all your RGB lights, Glowbar turns the Windows 11 taskbar to glass, and Glowcrop takes screenshots.">
 <link rel="icon" href="img/glowware-logo.png">
 <meta property="og:title" content="Glowware: free apps that make Windows glow">
-<meta property="og:description" content="Glowpane controls all your RGB lights. Glowbar turns the Windows 11 taskbar to glass.">
+<meta property="og:description" content="Glowpane controls all your RGB lights, Glowbar turns the Windows 11 taskbar to glass, and Glowcrop takes screenshots.">
 <meta property="og:image" content="https://moodeng0.github.io/img/share.jpg">
 <meta property="og:url" content="https://moodeng0.github.io/">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,14 +20,14 @@
 <header class="hero"><i class="beam" aria-hidden="true"></i><div class="wide">
  <nav aria-label="Main">
   <a class="name" href="#top" id="top"><img src="img/glowware-logo.png" alt="">Glow<i>ware</i></a>
-  <a href="#glowpane">Glowpane</a><a href="#glowbar">Glowbar</a><a href="#install">Install</a><a href="#questions">Questions</a>
+  <a href="#glowpane">Glowpane</a><a href="#glowbar">Glowbar</a><a href="#glowcrop">Glowcrop</a><a href="#glowui">GlowUI</a><a href="#install">Install</a><a href="#questions">Questions</a>
  </nav>
  <div class="top">
   <div>
    <h1>Make Windows glow.</h1>
-   <p>Two free apps, one for your lights and one for your taskbar. No ads, no account, no tracking.</p>
+   <p>Three free apps for your lights, your taskbar and your screenshots. No ads, no account, no tracking.</p>
   </div>
-  <div class="row"><a class="btn" href="#glowpane">See Glowpane</a><a class="btn glass" href="#glowbar">See Glowbar</a></div>
+  <div class="row"><a class="btn" href="#glowpane">See Glowpane</a><a class="btn glass" href="#glowbar">See Glowbar</a><a class="btn glass" href="#glowcrop">See Glowcrop</a></div>
  </div>
  <div class="scenes" id="scenes" role="group" aria-label="Pick a scene"></div>
  <div class="desk">
@@ -73,7 +73,7 @@
    <div class="row"><a class="btn ink" href="https://github.com/moodeng0/Glowpane/releases/latest/download/GlowpaneSetup.exe">Download Glowpane</a></div>
    <dl class="facts">
     <div><dd>effects</dd><dt>8</dt></div><div><dd>one-click scenes, plus your own</dd><dt>5</dt></div>
-    <div><dd>download</dd><dt>1.2 MB</dt></div><div><dd>memory in the tray</dd><dt>4 MB</dt></div>
+    <div><dd>download</dd><dt>1.4 MB</dt></div><div><dd>memory in the tray</dd><dt>4 MB</dt></div>
    </dl>
   </div>
   <div class="show">
@@ -155,15 +155,81 @@
  </div>
 </div></section>
 
+<section class="band crop" id="glowcrop"><div class="wide">
+ <div class="split flip">
+  <div>
+   <div class="head"><img src="img/glowcrop-logo.png" alt=""><h2>Glowcrop</h2></div>
+   <p class="lead">Screenshots, but glass. Press Print Screen, drag over the part you want, draw on it if you like, and press Enter to copy it.</p>
+   <div class="row"><a class="btn ink" href="https://github.com/moodeng0/Glowcrop/releases/latest/download/GlowcropSetup.exe">Download Glowcrop</a></div>
+   <dl class="facts">
+    <div><dd>ways to capture</dd><dt>4</dt></div><div><dd>drawing tools</dd><dt>9</dt></div><div><dd>download</dd><dt>1.2 MB</dt></div>
+   </dl>
+  </div>
+  <div class="show">
+  <figure class="win" id="gc" data-phase="edit" aria-label="A small working copy of Glowcrop">
+   <div class="stage">
+    <canvas id="gc-screen" tabindex="0" role="img" aria-label="Drawing of a desktop with a trip plan and a chat. Drag over a part of it to take a screenshot."></canvas>
+    <button type="button" class="again"><kbd>Print Screen</kbd>Take another one</button>
+    <div class="note"><canvas></canvas><div><b></b><span></span></div></div>
+   </div>
+   <div class="bars">
+    <div class="gl modes" role="group" aria-label="What to capture"></div>
+    <div class="gl tools" role="group" aria-label="Drawing tools"></div>
+    <div class="gl ends" role="group" aria-label="Finish"></div>
+    <div class="gl colors"><div class="sw"></div><label class="sl">Thickness<input type="range" id="gc-thick" min="1" max="12" step=".5" value="3.5"></label></div>
+   </div>
+  </figure>
+  <p class="try">A small working copy. Drag, draw, press Copy, then paste it somewhere.</p>
+ </div>
+ </div>
+ <div class="list">
+  <div><h3>Four ways to capture</h3><p>Any area, one window, a whole screen, or a shape you draw yourself.</p></div>
+  <div><h3>Hide what's private</h3><p>Drag over a name or a code and it turns into big squares. The real text isn't in the picture anymore.</p></div>
+  <div><h3>Copy text from pictures</h3><p>It reads the words in a screenshot and copies them, without the internet.</p></div>
+  <div><h3>Look back</h3><p>Your recent screenshots are right in the app. Zoom in, copy or delete them.</p></div>
+  <div><h3>Any shortcut you like</h3><p>Even keys that Windows or another app already uses.</p></div>
+  <div><h3>See every pixel</h3><p>A magnifier follows your mouse. Press C to copy the color under it.</p></div>
+ </div>
+</div></section>
+
+<section class="band soon" id="glowui"><div class="wide">
+ <div class="split">
+  <div>
+   <p class="tag">Coming soon</p>
+   <div class="head"><h2>GlowUI</h2></div>
+   <p class="lead">The biggest Glowware project yet: change how Windows itself looks, all in one app.</p>
+   <p class="plan">This is the plan. It can still change, and there's no date yet.</p>
+  </div>
+  <div class="show">
+  <figure class="win" id="gu" aria-label="Drawing of a File Explorer window that turns to glass">
+   <div class="wall"></div>
+   <input type="range" id="gu-cut" min="0" max="100" value="45" aria-label="Where the glass starts">
+   <i class="cut" aria-hidden="true"></i>
+   <div class="play"><i class="eq" aria-hidden="true"><b></b><b></b><b></b></i><div><b></b><span></span></div><button type="button" class="hold" aria-label="Pause"></button><button type="button" class="skip" aria-label="Next song"></button></div>
+  </figure>
+  <p class="try">A drawing of the idea. Move your mouse over it.</p>
+ </div>
+ </div>
+ <div class="list">
+  <div><h3>Glass windows</h3><p>A see-through File Explorer first, and more after that.</p></div>
+  <div><h3>A better File Explorer</h3><p>Folder sizes and smooth scrolling.</p></div>
+  <div><h3>Spotify in your taskbar</h3><p>See what's playing, pause it or skip it.</p></div>
+  <div><h3>More cursors</h3><p>New sets to pick from.</p></div>
+  <div><h3>Glowbar built in</h3><p>Your taskbar look, in the same app.</p></div>
+  <div><h3>Maybe widgets</h3><p>That one is still an idea.</p></div>
+ </div>
+</div></section>
+
 <section class="band" id="install"><div class="wide">
  <h2>How to install</h2>
  <div class="steps">
   <div><h3>Open the download</h3><p>It's one small setup file for each app.</p></div>
-  <div><h3>Click Install</h3><p>Glowpane also gets OpenRGB, the free program that talks to your lights, so Windows asks for permission once.</p></div>
+  <div><h3>Click Install</h3><p>Glowpane also gets OpenRGB, the free program it uses for most lights, so Windows asks for permission once.</p></div>
  </div>
  <div class="need">
   <div><h3>What Glowpane needs</h3><p>Windows 11 (64-bit). Windows 10 should work too, but hasn't been tested.</p></div>
   <div><h3>What Glowbar needs</h3><p>Windows 11 (64-bit), version 22H2 or newer. Moving the taskbar needs the September 2026 update.</p></div>
+  <div><h3>What Glowcrop needs</h3><p>Windows 11 (64-bit). If Print Screen opens Snipping Tool too, turn that off in Windows Settings, Accessibility, Keyboard.</p></div>
   <div class="warn"><h3>If Windows shows a warning</h3><p>The apps are new and not signed with a paid certificate yet. If you downloaded them here, click <b>More info</b>, then <b>Run anyway</b>.</p></div>
  </div>
 </div></section>
@@ -171,19 +237,19 @@
 <section class="band asks" id="questions"><div class="wide">
  <h2>Questions</h2>
  <div class="list">
-  <div><h3>Will Glowpane find my devices?</h3><p>It can find many keyboards, mice, headsets, light strips, fans, motherboards and graphics cards. So far it's been tried on real Corsair, Glorious, ASUS and Hator devices. Open it to see what it finds.</p></div>
-  <div><h3>What do the apps know about me?</h3><p>Nothing. Your settings stay on your PC. Glowbar never goes online, and Glowpane only does during setup.</p></div>
-  <div><h3>Are they really free?</h3><p>Yes. Both are free software under the GPL-3.0 license, so you can use, change and share them.</p></div>
-  <div><h3>How do I remove them?</h3><p>Go to Windows Settings, then Apps. Removing Glowbar puts the normal taskbar back.</p></div>
-  <div><h3>How well tested are they?</h3><p>Both are new. Glowbar has only been tested on one PC so far, so tell me if something acts up.</p></div>
-  <div><h3>Something's broken?</h3><p>Report it for <a href="https://github.com/moodeng0/Glowpane/issues/new">Glowpane</a> or <a href="https://github.com/moodeng0/Glowbar/issues/new">Glowbar</a>, and say which version of Windows you have.</p></div>
+  <div><h3>Will Glowpane find my devices?</h3><p>It can find many keyboards, mice, headsets, light strips, fans, motherboards and graphics cards. So far it's been tried on real Corsair, Glorious, ASUS and Hator devices. Lights on your Wi-Fi, VIA keyboards and Roccat mice are new and still need testing on real ones.</p></div>
+  <div><h3>What do the apps know about me?</h3><p>Nothing. Your settings stay on your PC. Your screenshots do too. Glowbar and Glowcrop never go online, and Glowpane only does during setup. If you ask it to find Wi-Fi lights, it looks on your home network.</p></div>
+  <div><h3>Are they really free?</h3><p>Yes. All three are free software under the GPL-3.0 license, so you can use, change and share them.</p></div>
+  <div><h3>How do I remove them?</h3><p>Go to Windows Settings, then Apps. Removing Glowbar puts the normal taskbar back, and removing Glowcrop keeps your screenshots.</p></div>
+  <div><h3>How well tested are they?</h3><p>They're all new. Glowbar and Glowcrop have only been tested on one PC so far, so tell me if something acts up.</p></div>
+  <div><h3>Something's broken?</h3><p>Report it for <a href="https://github.com/moodeng0/Glowpane/issues/new">Glowpane</a>, <a href="https://github.com/moodeng0/Glowbar/issues/new">Glowbar</a> or <a href="https://github.com/moodeng0/Glowcrop/issues/new">Glowcrop</a>, and say which version of Windows you have.</p></div>
  </div>
 </div></section>
 </main>
 
 <footer class="wide">
- <nav aria-label="Footer"><a class="name" href="#top"><img src="img/glowware-logo.png" alt="">Glow<i>ware</i></a><a href="https://github.com/moodeng0/Glowpane">Glowpane on GitHub</a><a href="https://github.com/moodeng0/Glowbar">Glowbar on GitHub</a></nav>
- <p>Glowpane controls lights through <a href="https://openrgb.org">OpenRGB</a>, a separate free program. Glowware isn't affiliated with Microsoft, OpenRGB or any brand named here.</p>
+ <nav aria-label="Footer"><a class="name" href="#top"><img src="img/glowware-logo.png" alt="">Glow<i>ware</i></a><a href="https://github.com/moodeng0/Glowpane">Glowpane on GitHub</a><a href="https://github.com/moodeng0/Glowbar">Glowbar on GitHub</a><a href="https://github.com/moodeng0/Glowcrop">Glowcrop on GitHub</a></nav>
+ <p>Glowpane controls most lights through <a href="https://openrgb.org">OpenRGB</a>, a separate free program. Glowware isn't affiliated with Microsoft, OpenRGB or any brand named here.</p>
 </footer>
 </div>
 
