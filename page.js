@@ -186,6 +186,11 @@ const drawDevice=d=>{
  else if(d.kind==='mouse')drawMouse(g,W/2+mouse.sx*W*.17,H/2+mouse.sy*H*.09,H*.76,color(.5,.5));
  else if(d.kind==='fans'){const r=min(H*.33,W*.128);for(let i=-1;i<2;i++)drawFan(g,W/2+i*r*2.32,H/2,r,color,turn)}
  else drawMemory(g,W,H,color);
+ // The frame has the colors of the lights, and a tick shows that it's picked
+ const k=W/d.canvas.clientWidth,edge=x=>{const c=color(x,.5),m=max(60,...c);return css(mix(c.map(v=>v*255/m),[255,255,255],.3))};
+ const frame=g.createLinearGradient(0,0,W,0);for(let i=0;i<5;i++)frame.addColorStop(i/4,d.on?edge(i/4):'#ffffff30');
+ g.strokeStyle=frame;g.lineWidth=2*k;g.beginPath();g.roundRect(k,k,W-2*k,H-2*k,7*k);g.stroke();
+ if(d.on){const x=W-13*k,y=13*k;g.fillStyle=edge(1);g.beginPath();g.arc(x,y,6*k,0,7);g.fill();g.strokeStyle='#17131a';g.lineWidth=1.6*k;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(x-2.6*k,y+.2*k);g.lineTo(x-.7*k,y+2.1*k);g.lineTo(x+2.7*k,y-1.8*k);g.stroke();g.lineCap='butt'}
 };
 const line=e=>e.style.setProperty('--v',(e.value-e.min)/(e.max-e.min)*100+'%');
 const showLook=()=>{
