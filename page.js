@@ -609,28 +609,20 @@ gc.addEventListener('keydown',e=>{
 });
 new ResizeObserver(showCrop).observe(stage);
 
-// ---- GlowUI: real screenshots, each one slides over the last ----
-const gu=$('#gu'),shots=$$('.shot',gu),shotNames=$$('.names button',gu),shotCut=$('.cut',gu),big=$('#big');
-let shot=0,layer=1;
-shots[0].classList.add('on');
-const showShot=async i=>{
- if(i===shot)return;
- const next=shots[i],last=shots[shot];shot=i;
- shotNames.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
- next.loading='eager';try{await next.decode()}catch{}
- if(shot!==i)return; // somebody already picked another one
- shots.forEach(s=>s.setAttribute('aria-hidden',s!==next));
- next.style.zIndex=++layer;next.classList.add('on');
- const done=()=>{if(shot===i)shots.forEach(s=>s.classList.toggle('on',s===next))};
- if(still)return done();
- const how={duration:750,easing:'cubic-bezier(.5,0,.15,1)'};
- shotCut.animate([{left:'-1%',opacity:1},{left:'100%',opacity:1}],how);
- last.animate([{transform:'none'},{transform:'translateX(7%)'}],how);
- next.animate([{clipPath:'inset(0 100% 0 0)',transform:'translateX(-7%)'},{clipPath:'inset(0 0 0 0)',transform:'none'}],how).finished.then(done,done);
-};
-shotNames.forEach((b,i)=>b.addEventListener('click',()=>showShot(i)));
-$('.shots',gu).addEventListener('click',()=>{const p=$('img',big);p.src=shots[shot].src;p.alt=shots[shot].alt;big.showModal();if(!still)big.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})});
-big.addEventListener('click',()=>big.close());
+// ---- GlowUI isn't out yet, so this is only a drawing of the idea ----
+const gu=$('#gu'),cut=$('#gu-cut'),play=$('.play',gu);
+const folders=[['Documents','2.4 GB'],['Pictures','18.6 GB'],['Projects','7.1 GB'],['Screenshots','312 MB']],files=[['Trip plan.docx','48 KB'],['Shopping list.txt','2 KB']];
+const explorer=glass=>`<div class="ex${glass?' glass':''}" aria-hidden="true"><div><div class="hat"><i class="fo"></i>Home<svg viewBox="0 0 70 12"><path d="M1 6h9M30 1.500h9v9h-9ZM60 1.500l9 9M69 1.500l-9 9"/></svg></div><div class="way">Home</div><div class="side">${['Home','Desktop','Downloads','Music','Videos'].map(n=>`<p><i class="fo"></i>${n}</p>`).join('')}</div><div class="rows"><p>Name<span>Size</span></p>${folders.map(([n,s])=>`<p><i class="fo"></i>${n}<span class="big">${glass?s:''}</span></p>`).join('')}${files.map(([n,s])=>`<p><i class="fi"></i>${n}<span>${s}</span></p>`).join('')}</div></div></div>`;
+$('.wall',gu).insertAdjacentHTML('afterend',explorer(false)+explorer(true));
+const songs=[['Night drive','A song you like'],['Slow rain','Another one'],['Neon city','One more']];let song=0;
+const showSong=()=>{$('.play div b',gu).textContent=songs[song][0];$('.play div span',gu).textContent=songs[song][1];$('.hold',gu).setAttribute('aria-label',play.classList.contains('off')?'Play':'Pause')};
+showSong();
+$('.hold',gu).addEventListener('click',()=>{play.classList.toggle('off');showSong()});
+$('.skip',gu).addEventListener('click',()=>{song=(song+1)%songs.length;play.classList.remove('off');showSong();if(!still)$('.play>div',gu).animate([{opacity:0,transform:'translateX(26px)'},{opacity:1,transform:'none'}],{duration:350,easing:'cubic-bezier(.16,1,.3,1)'})});
+const cutAt=v=>{gu.classList.add('held');gu.style.setProperty('--cut',v+'%');cut.value=v};
+cut.addEventListener('input',()=>cutAt(cut.value));
+gu.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const r=gu.getBoundingClientRect();cutAt((e.clientX-r.left)/r.width*100)}});
+gu.addEventListener('pointerleave',()=>{gu.classList.remove('held');gu.style.removeProperty('--cut')});
 
 // A streak of light that flies across something
 const sweep=(e,duration=1000)=>{
@@ -707,7 +699,7 @@ if(!still){
  // ---- Things swoosh in the first time you see them ----
  const from={left:'translateX(-120px) skewX(14deg)',right:'translateX(140px) skewX(-8deg)',up:'translateY(70px) scale(.94)'};
  const parts=new Map();
- for(const [q,way] of [['.split .head,.split .lead,.split .row,.facts>div,.intro .head,.intro .lead,.intro .row','left'],['.split:not(.flip) .show','right'],['.flip .show','left'],['.fx>div,.list>div,.steps>div,.need>div,.intro+.show','up'],['#install h2,#questions h2','left']])
+ for(const [q,way] of [['.split .head,.split .lead,.split .row,.facts>div','left'],['.split:not(.flip) .show','right'],['.flip .show','left'],['.fx>div,.list>div,.steps>div,.need>div','up'],['#install h2,#questions h2','left']])
   for(const e of $$(q))parts.set(e,{way,wait:min(6,[...e.parentNode.children].indexOf(e))*65});
  const arrive=e=>{
   const p=parts.get(e);if(!p)return;
@@ -718,10 +710,10 @@ if(!still){
  for(const e of parts.keys())arriving.observe(e);
  addEventListener('focusin',e=>{for(let p=e.target;p;p=p.parentElement)arrive(p)});
  const streaks=new IntersectionObserver(list=>list.forEach(e=>{if(e.isIntersecting){streaks.unobserve(e.target);sweep(e.target,1200)}}),{threshold:.15});
- $$('.pane,.bar,.crop,.ui').forEach(e=>streaks.observe(e));
+ $$('.pane,.bar,.crop,.soon').forEach(e=>streaks.observe(e));
 
  // ---- Each window shows itself off until you take over ----
- const tour=(win,steps,screen,wait=1700)=>{
+ const tour=(win,steps,screen)=>{
   const hand=document.createElement('div');hand.className='hand';hand.setAttribute('aria-hidden','true');
   hand.innerHTML='<svg viewBox="0 0 22 30"><path d="M2 2v21l5.5-4.5L11 27l4-1.7-3.400-8H19Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   win.append(hand);
@@ -758,12 +750,11 @@ if(!still){
     hand.animate([{scale:1},{scale:.72,offset:.4},{scale:1}],{duration:260});
     goal.click();
    }
-   setTimeout(next,wait);
+   setTimeout(next,1700);
   };
   next();
  };
  tour(gp,['[data-name=Ocean]','[data-name=Comet]','[data-color="#FF0000"]','[data-name=Rainbow]','[data-name=Galaxy]','.dev:nth-child(3)','[data-name=Fire]','.dev:nth-child(3)','[data-name=Neon]','[data-name=Sunset]']);
- tour(gu,['[data-shot="1"]','[data-shot="2"]','[data-shot="3"]','[data-shot="4"]','[data-shot="0"]'],false,3200);
  tour(gc,['.copy','.again',[58,92,558,448],'[data-tool=Marker]',[84,162,374,162],'[data-tool=Box]',[80,289,552,322],'[data-tool=Arrow]',[438,392,392,331],'[data-tool=Hide]',[246,373,298,400],'.copy','.again','[data-mode=Window]',[780,390],'.read','.again','[data-mode=Area]',[58,92,558,448],'[data-tool=Numbers]',[72,235],[72,270],[72,305],'[data-tool=Circle]',[470,287,552,323],'.copy'],true);
  tour(gb,['[data-name=Frost]','[data-name=Sunset]','[data-key=edge] [data-value=Top]','[data-name=Mint]','[data-key=edge] [data-value=Left]','[data-key=edge] [data-value=Bottom]','[data-key=tab] [data-value=Clock]','[data-value="One line"]','[data-value=Big]','[data-key=tab] [data-value=Pop-ups]','[data-value=Rainbow]','[data-value=Glowbar]','[data-key=tab] [data-value=Glass]','[data-name=Ocean]','.apply']);
 }
