@@ -613,23 +613,43 @@ new ResizeObserver(showCrop).observe(stage);
 const gu=$('#gu'),shots=$$('.shot',gu),shotNames=$$('.names button',gu),shotCut=$('.cut',gu),big=$('#big');
 let shot=0,layer=1;
 shots[0].classList.add('on');
-const showShot=async i=>{
+// `way` is 1 when the new one comes in from the right, and -1 from the left
+const showShot=async(i,way=i>shot?1:-1)=>{
  if(i===shot)return;
  const next=shots[i],last=shots[shot];shot=i;
  shotNames.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
- next.loading='eager';try{await next.decode()}catch{}
+ next.loading=shots[(i+way+shots.length)%shots.length].loading='eager';try{await next.decode()}catch{}
  if(shot!==i)return; // somebody already picked another one
  shots.forEach(s=>s.setAttribute('aria-hidden',s!==next));
  next.style.zIndex=++layer;next.classList.add('on');
  const done=()=>{if(shot===i)shots.forEach(s=>s.classList.toggle('on',s===next))};
  if(still)return done();
  const how={duration:750,easing:'cubic-bezier(.5,0,.15,1)'};
- shotCut.animate([{left:'-1%',opacity:1},{left:'100%',opacity:1}],how);
- last.animate([{transform:'none'},{transform:'translateX(7%)'}],how);
- next.animate([{clipPath:'inset(0 100% 0 0)',transform:'translateX(-7%)'},{clipPath:'inset(0 0 0 0)',transform:'none'}],how).finished.then(done,done);
+ const ends=[{left:'100%',opacity:1},{left:'-1%',opacity:1}];
+ shotCut.animate(way>0?ends:ends.reverse(),how);
+ last.animate([{transform:'none'},{transform:`translateX(${way*-7}%)`}],how);
+ next.animate([{clipPath:way>0?'inset(0 0 0 100%)':'inset(0 100% 0 0)',transform:`translateX(${way*7}%)`},{clipPath:'inset(0 0 0 0)',transform:'none'}],how).finished.then(done,done);
 };
 shotNames.forEach((b,i)=>b.addEventListener('click',()=>showShot(i)));
-$('.shots',gu).addEventListener('click',()=>{const p=$('img',big);p.src=shots[shot].src;p.alt=shots[shot].alt;big.showModal();if(!still)big.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})});
+const showBig=()=>{const p=$('img',big);p.src=shots[shot].src;p.alt=shots[shot].alt};
+const flick=way=>{
+ showShot((shot+way+shots.length)%shots.length,way);
+ if(!big.open)return;
+ showBig();if(!still)$('img',big).animate([{opacity:.2,transform:`translateX(${way*9}%)`},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.16,1,.3,1)'});
+};
+// The arrows, the arrow keys, and a finger
+for(const place of [$('.flicks',gu),big]){
+ $$('.flick',place).forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();flick(b.matches('.next')?1:-1)}));
+ place.addEventListener('keydown',e=>{const way={ArrowRight:1,ArrowLeft:-1}[e.key];if(way){e.preventDefault();flick(way)}});
+ let from=null;
+ place.addEventListener('pointerdown',e=>{from=e.isPrimary&&e.pointerType!=='mouse'?[e.clientX,e.clientY]:null});
+ place.addEventListener('pointerup',e=>{
+  if(!from)return;
+  const x=e.clientX-from[0],y=e.clientY-from[1];from=null;
+  if(Math.abs(x)>40&&Math.abs(x)>Math.abs(y)*1.5)flick(x<0?1:-1);
+ });
+}
+$('.shots',gu).addEventListener('click',()=>{showBig();big.showModal();if(!still)big.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'})});
 big.addEventListener('click',()=>big.close());
 
 // A streak of light that flies across something
@@ -746,7 +766,7 @@ if(!still){
    hand.style.transitionProperty='';
   };
   const next=async()=>{
-   if(!shown||document.hidden||now()<rest)return setTimeout(next,400);
+   if(!shown||document.hidden||big.open||now()<rest)return setTimeout(next,400);
    const todo=steps[i++%steps.length];
    if(typeof todo!=='string'){await swipe(todo);return setTimeout(next,now()<rest?400:650)}
    const goal=$(todo,win);
@@ -763,7 +783,7 @@ if(!still){
   next();
  };
  tour(gp,['[data-name=Ocean]','[data-name=Comet]','[data-color="#FF0000"]','[data-name=Rainbow]','[data-name=Galaxy]','.dev:nth-child(3)','[data-name=Fire]','.dev:nth-child(3)','[data-name=Neon]','[data-name=Sunset]']);
- tour(gu,['[data-shot="1"]','[data-shot="2"]','[data-shot="3"]','[data-shot="4"]','[data-shot="0"]'],false,3200);
+ tour(gu,['.flicks .next'],false,3200);
  tour(gc,['.copy','.again',[58,92,558,448],'[data-tool=Marker]',[84,162,374,162],'[data-tool=Box]',[80,289,552,322],'[data-tool=Arrow]',[438,392,392,331],'[data-tool=Hide]',[246,373,298,400],'.copy','.again','[data-mode=Window]',[780,390],'.read','.again','[data-mode=Area]',[58,92,558,448],'[data-tool=Numbers]',[72,235],[72,270],[72,305],'[data-tool=Circle]',[470,287,552,323],'.copy'],true);
  tour(gb,['[data-name=Frost]','[data-name=Sunset]','[data-key=edge] [data-value=Top]','[data-name=Mint]','[data-key=edge] [data-value=Left]','[data-key=edge] [data-value=Bottom]','[data-key=tab] [data-value=Clock]','[data-value="One line"]','[data-value=Big]','[data-key=tab] [data-value=Pop-ups]','[data-value=Rainbow]','[data-value=Glowbar]','[data-key=tab] [data-value=Glass]','[data-name=Ocean]','.apply']);
 }

@@ -291,11 +291,17 @@ footer p{max-width:80ch}
 .intro .facts{margin:0}
 @media(max-width:800px){.intro{grid-template-columns:minmax(0,1fr)}.intro .facts{grid-template-columns:repeat(3,minmax(0,1fr))}.intro .facts dt{font-size:clamp(28px,8vw,40px)}}
 #gu{background:#0a1428}
-.shots{position:relative;display:block;width:100%;padding:0;background:none;aspect-ratio:16/9;overflow:hidden;cursor:zoom-in!important}
+.flicks{position:relative;touch-action:pan-y pinch-zoom}
+.shots{position:relative;isolation:isolate;display:block;width:100%;padding:0;background:none;aspect-ratio:16/9;overflow:hidden;cursor:zoom-in!important}
 .shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
 .shots img.on{visibility:visible}
 .shots:focus-visible{outline-offset:-5px}
 .cut{position:absolute;z-index:999;top:0;bottom:0;left:0;width:3px;background:#fff;box-shadow:0 0 26px 7px #6fb4ff;opacity:0;pointer-events:none}
+.flick{position:absolute;z-index:2;top:50%;translate:0 -50%;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:#020d24d9;color:#fff;cursor:pointer;display:grid;place-items:center}
+.flick.back{left:14px}.flick.next{right:14px}
+.flick:hover{background:#1d3a75}
+.flick svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@container(max-width:540px){.flick{width:42px;height:42px}.flick.back{left:8px}.flick.next{right:8px}}
 .names{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:12px}
 .names button{min-height:40px;padding:0 16px;border-radius:20px;background:#ffffff1c;font-size:15px;font-weight:600}
 .names button:hover{background:#ffffff38}
@@ -305,6 +311,9 @@ dialog::backdrop{background:#04081ae0}
 dialog img{width:100%;border-radius:12px;cursor:zoom-out}
 dialog button{position:absolute;right:12px;top:12px;width:46px;height:46px;border:0;border-radius:50%;background:#020d24d9;color:#fff;cursor:pointer;display:grid;place-items:center}
 dialog button:hover{background:#1d3a75}
+dialog{touch-action:pan-y pinch-zoom}
+dialog .flick{top:50%;width:52px;height:52px}dialog .flick.back{right:auto}
+@media(max-width:640px){dialog button:not(.flick){top:-56px;right:0}dialog .flick{width:42px;height:42px}dialog .flick.back{left:8px}dialog .flick.next{right:8px}}
 dialog svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 @container(max-width:680px){.cols{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
 @container(max-width:540px){.cols{grid-template-columns:minmax(0,1fr)}}
@@ -328,6 +337,10 @@ dialog svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-line
  .pick:active,.dev:active,.ft .apply:enabled:active{transform:scale(.95)}
  .gl button,.again,.names button{transition:transform .28s cubic-bezier(.3,1.7,.5,1),background-color .18s,opacity .25s}
  .gl button:enabled:active,.again:active,.names button:active{transform:scale(.88)}
+ .flick{transition:transform .28s cubic-bezier(.3,1.7,.5,1),background-color .18s}
+ .flick:active{transform:scale(.84)}
+ .flick svg{transition:transform .28s cubic-bezier(.3,1.7,.5,1)}
+ .flick.next:hover svg{transform:translateX(3px)}.flick.back:hover svg{transform:translateX(-3px)}
  .again:hover{transform:translateY(-3px)}
  .bars>*,.note{transition:opacity .2s,visibility .2s}
  .tb .ic b,.qs i{transition:transform .28s cubic-bezier(.3,1.7,.5,1),background-color .18s}

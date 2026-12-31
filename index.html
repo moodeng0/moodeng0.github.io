@@ -205,17 +205,17 @@
  </div>
  <div class="show">
   <figure class="win" id="gu" aria-label="Screenshots of GlowUI">
-   <button type="button" class="shots" aria-label="See this screenshot in full size">
+   <div class="flicks"><button type="button" class="shots" aria-label="See this screenshot in full size">
     <img class="shot" src="img/glowui-folder.webp" width="1920" height="1080" alt="File Explorer in glass over a Japanese garden, with widgets along both sides and a glass taskbar">
     <img class="shot" src="img/glowui-home.webp" width="1920" height="1080" alt="The Home page of GlowUI, with looks made from the colors of the wallpaper and ready-made themes" loading="lazy" aria-hidden="true">
     <img class="shot" src="img/glowui-widgets.webp" width="1920" height="1080" alt="A desktop with widgets for the song, disks, weather, the PC, a clock, a to-do list, the internet and a calendar" loading="lazy" aria-hidden="true">
     <img class="shot" src="img/glowui-music.webp" width="1920" height="1080" alt="The Music page, with a glass taskbar that shows a song, its buttons and its lyrics" loading="lazy" aria-hidden="true">
     <img class="shot" src="img/glowui-dark.webp" width="1920" height="1080" alt="File Explorer in dark glass over a gray wallpaper, with a split taskbar" loading="lazy" aria-hidden="true">
     <i class="cut" aria-hidden="true"></i>
-   </button>
+   </button><button type="button" class="flick back" aria-label="Previous screenshot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button><button type="button" class="flick next" aria-label="Next screenshot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button></div>
    <div class="names" role="group" aria-label="Pick a screenshot"><button type="button" data-shot="0" aria-pressed="true">Glass folders</button><button type="button" data-shot="1" aria-pressed="false">Themes</button><button type="button" data-shot="2" aria-pressed="false">Widgets</button><button type="button" data-shot="3" aria-pressed="false">Song and lyrics</button><button type="button" data-shot="4" aria-pressed="false">Dark glass</button></div>
   </figure>
-  <p class="try">Real screenshots. Click one to see it in full size.</p>
+  <p class="try">Real screenshots. Flick through them with the arrows, or click one to see it in full size.</p>
  </div>
  <div class="list">
   <div><h3>Glass windows</h3><p>File Explorer, Settings, Task Manager and more. Clear, blurred, deep or any color you like.</p></div>
@@ -226,7 +226,7 @@
   <div><h3>Glowbar built in</h3><p>Its taskbar looks are in here too, so you only need one of the two.</p></div>
  </div>
 </div>
-<dialog id="big" aria-label="Screenshot in full size"><img alt=""><button type="button" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></dialog>
+<dialog id="big" aria-label="Screenshot in full size"><img alt=""><button type="button" class="flick back" aria-label="Previous screenshot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button><button type="button" class="flick next" aria-label="Next screenshot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button><button type="button" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></dialog>
 </section>
 
 <section class="band" id="install"><div class="wide">
